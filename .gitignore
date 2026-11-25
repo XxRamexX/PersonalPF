@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.dev.vars*
+.wrangler/
+.DS_Store
+*.log
+dist/
+build/
+uploads/
+*.pem
+*.key
+.vscode/
+.idea/
+*.swp
+*.swo
