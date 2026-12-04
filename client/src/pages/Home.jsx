@@ -7,6 +7,7 @@ import SkillsSection from '../components/SkillsSection';
 import ProjectsSection from '../components/ProjectsSection';
 import TestimonialsSection from '../components/TestimonialsSection';
 import { profileService, certificateService } from '../services/apiService';
+import { API_URL, getAssetUrl } from '../services/apiClient';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { motion } from 'framer-motion';
 import { FiFile, FiDownload, FiTwitter } from 'react-icons/fi';
@@ -66,7 +67,7 @@ const Home = () => {
     let es;
     let updateStream;
     try {
-      const base = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+      const base = API_URL.replace(/\/+$/, '');
       const streamUrl = `${base}/certificates/stream`;
       es = new EventSource(streamUrl);
       es.onmessage = (e) => {
@@ -249,7 +250,7 @@ const Home = () => {
                         <p className="text-gray-300 text-sm mb-4">{cert.description}</p>
                       )}
                       <a
-                        href={`http://localhost:5000${cert.certificateFile}`}
+                        href={getAssetUrl(cert.certificateFile)}
                         download
                         className="inline-flex items-center gap-2 text-cyan-400 hover:text-pink-500 text-sm font-semibold transition-colors"
                       >

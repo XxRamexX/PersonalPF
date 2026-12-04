@@ -8,6 +8,8 @@ const AdminSkills = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({ name: '', icon: '', category: 'other' });
 
   useEffect(() => {
@@ -20,6 +22,7 @@ const AdminSkills = () => {
       setSkills(data);
     } catch (error) {
       console.error('Error:', error);
+      setErrorMessage('No se pudieron cargar las habilidades. Intenta de nuevo.');
     } finally {
       setLoading(false);
     }
@@ -27,16 +30,23 @@ const AdminSkills = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setErrorMessage('');
     try {
       if (editingId) {
         await skillService.updateSkill(editingId, formData);
       } else {
         await skillService.createSkill(formData);
       }
-      fetchSkills();
       resetForm();
+      await fetchSkills();
     } catch (error) {
       console.error('Error:', error);
+      setErrorMessage(
+        error.response?.data?.message || 'No se pudo guardar la habilidad. Verifica los datos e inténtalo de nuevo.'
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -44,22 +54,31 @@ const AdminSkills = () => {
     if (confirm('¿Estás seguro?')) {
       try {
         await skillService.deleteSkill(id);
-        fetchSkills();
+        await fetchSkills();
       } catch (error) {
         console.error('Error:', error);
+        setErrorMessage(
+          error.response?.data?.message || 'No se pudo eliminar la habilidad. Inténtalo de nuevo.'
+        );
       }
     }
   };
 
   const handleEdit = (skill) => {
-    setFormData(skill);
+    setFormData({
+      name: skill.name,
+      icon: skill.icon || '',
+      category: skill.category || 'other',
+    });
     setEditingId(skill.id);
+    setErrorMessage('');
     setShowForm(true);
   };
 
   const resetForm = () => {
     setFormData({ name: '', icon: '', category: 'other' });
     setEditingId(null);
+    setErrorMessage('');
     setShowForm(false);
   };
 
@@ -72,7 +91,10 @@ const AdminSkills = () => {
     <div className="space-y-8">
       {/* Add Button */}
       <motion.button
-        onClick={() => setShowForm(true)}
+        onClick={() => {
+          setErrorMessage('');
+          setShowForm(true);
+        }}
         className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-bold hover:shadow-lg hover:shadow-cyan-500/50 transition-all"
         whileHover={{ scale: 1.05 }}
       >
@@ -95,6 +117,12 @@ const AdminSkills = () => {
               <FiX size={24} />
             </button>
           </div>
+
+          {errorMessage && (
+            <p role="alert" className="rounded-lg border border-red-800 bg-red-900/30 px-4 py-3 text-red-300">
+              {errorMessage}
+            </p>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -146,11 +174,18 @@ const AdminSkills = () => {
 
           <button
             type="submit"
+            disabled={saving}
             className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-bold hover:shadow-lg transition-all"
           >
-            {editingId ? 'Actualizar' : 'Crear'}
+            {saving ? 'Guardando...' : editingId ? 'Actualizar' : 'Crear'}
           </button>
         </motion.form>
+      )}
+
+      {!showForm && errorMessage && (
+        <p role="alert" className="rounded-lg border border-red-800 bg-red-900/30 px-4 py-3 text-red-300">
+          {errorMessage}
+        </p>
       )}
 
       {/* Skills List */}

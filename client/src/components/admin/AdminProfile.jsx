@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { profileService } from '../../services/apiService';
+import { getAssetUrl } from '../../services/apiClient';
 import { FiUpload, FiSave, FiDownload } from 'react-icons/fi';
 
 const AdminProfile = () => {
@@ -174,7 +175,7 @@ const AdminProfile = () => {
           {profile?.profilePicture && (
             <div className="flex justify-center">
               <img
-                src={`http://localhost:5000${profile.profilePicture}?t=${profile.updatedAt ? new Date(profile.updatedAt).getTime() : Date.now()}`}
+                src={`${getAssetUrl(profile.profilePicture)}?t=${profile.updatedAt ? new Date(profile.updatedAt).getTime() : Date.now()}`}
                 alt="Profile"
                 className="w-48 h-48 rounded-lg object-cover border-2 border-cyan-500"
               />
@@ -361,7 +362,7 @@ const AdminProfile = () => {
             <div>
               <p className="text-gray-300 mb-4">CV Actual:</p>
               <a
-                href={`http://localhost:5000${profile.cvFile}`}
+                href={getAssetUrl(profile.cvFile)}
                 download
                 className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 rounded-lg font-bold transition-colors"
               >

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { skillService } from '../services/apiService';
+import { API_URL } from '../services/apiClient';
 import * as FaIcons from 'react-icons/fa';
 import * as SiIcons from 'react-icons/si';
 import * as GiIcons from 'react-icons/gi';
@@ -21,8 +22,7 @@ const SkillsSection = () => {
     // Setup SSE for real-time updates
     let es;
     try {
-      const base = import.meta.env.VITE_API_URL || '';
-      const streamUrl = `${base}/skills/stream`;
+      const streamUrl = `${API_URL.replace(/\/+$/, '')}/skills/stream`;
       es = new EventSource(streamUrl);
       es.onmessage = (e) => {
         try {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FiArrowDown } from 'react-icons/fi';
+import { getAssetUrl } from '../services/apiClient';
 
 const HeroSection = ({ profile }) => {
   const containerVariants = {
@@ -53,7 +54,7 @@ const HeroSection = ({ profile }) => {
             variants={itemVariants}
           >
             <motion.img
-              src={`http://localhost:5000${profile.profilePicture}`}
+              src={getAssetUrl(profile.profilePicture)}
               alt={profile.fullName}
               className="w-48 h-48 rounded-full border-4 border-cyan-500 object-cover shadow-2xl shadow-cyan-500/50"
               whileHover={{ scale: 1.05 }}
@@ -110,7 +111,7 @@ const HeroSection = ({ profile }) => {
           </motion.a>
           {profile?.cvFile && (
             <motion.a
-              href={`http://localhost:5000${profile.cvFile}`}
+              href={getAssetUrl(profile.cvFile)}
               download
               className="px-8 py-3 border-2 border-cyan-500 rounded-lg font-bold text-cyan-400 hover:bg-cyan-500 hover:text-dark-900 transition-all"
               whileHover={{ scale: 1.05, y: -2 }}

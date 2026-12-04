@@ -8,6 +8,8 @@ const AdminProjects = () => {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -29,6 +31,7 @@ const AdminProjects = () => {
       setProjects(data);
     } catch (error) {
       console.error('Error:', error);
+      setErrorMessage('No se pudieron cargar los proyectos. Intenta de nuevo.');
     } finally {
       setLoading(false);
     }
@@ -36,6 +39,8 @@ const AdminProjects = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSaving(true);
+    setErrorMessage('');
     try {
       const submitData = {
         ...formData,
@@ -47,20 +52,29 @@ const AdminProjects = () => {
       } else {
         await projectService.createProject(submitData);
       }
-      fetchProjects();
       resetForm();
+      await fetchProjects();
     } catch (error) {
       console.error('Error:', error);
+      setErrorMessage(
+        error.response?.data?.message || 'No se pudo guardar el proyecto. Verifica los datos e inténtalo de nuevo.'
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async (id) => {
     if (confirm('¿Estás seguro?')) {
+      setErrorMessage('');
       try {
         await projectService.deleteProject(id);
-        fetchProjects();
+        await fetchProjects();
       } catch (error) {
         console.error('Error:', error);
+        setErrorMessage(
+          error.response?.data?.message || 'No se pudo eliminar el proyecto. Inténtalo de nuevo.'
+        );
       }
     }
   };
@@ -79,6 +93,7 @@ const AdminProjects = () => {
       image: null,
     });
     setEditingId(project.id);
+    setErrorMessage('');
     setShowForm(true);
   };
 
@@ -94,6 +109,7 @@ const AdminProjects = () => {
       image: null,
     });
     setEditingId(null);
+    setErrorMessage('');
     setShowForm(false);
   };
 
@@ -116,7 +132,10 @@ const AdminProjects = () => {
     <div className="space-y-8">
       {/* Add Button */}
       <motion.button
-        onClick={() => setShowForm(true)}
+        onClick={() => {
+          setErrorMessage('');
+          setShowForm(true);
+        }}
         className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-bold hover:shadow-lg hover:shadow-cyan-500/50 transition-all"
         whileHover={{ scale: 1.05 }}
       >
@@ -139,6 +158,12 @@ const AdminProjects = () => {
               <FiX size={24} />
             </button>
           </div>
+
+          {errorMessage && (
+            <p role="alert" className="rounded-lg border border-red-800 bg-red-900/30 px-4 py-3 text-red-300">
+              {errorMessage}
+            </p>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -251,11 +276,18 @@ const AdminProjects = () => {
 
           <button
             type="submit"
+            disabled={saving}
             className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg font-bold hover:shadow-lg transition-all"
           >
-            {editingId ? 'Actualizar' : 'Crear'}
+            {saving ? 'Guardando...' : editingId ? 'Actualizar' : 'Crear'}
           </button>
         </motion.form>
+      )}
+
+      {!showForm && errorMessage && (
+        <p role="alert" className="rounded-lg border border-red-800 bg-red-900/30 px-4 py-3 text-red-300">
+          {errorMessage}
+        </p>
       )}
 
       {/* Projects List */}

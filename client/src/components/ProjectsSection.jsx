@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { projectService } from '../services/apiService';
+import { getAssetUrl } from '../services/apiClient';
 import { FiGithub, FiExternalLink } from 'react-icons/fi';
 import { GiShieldBash } from 'react-icons/gi';
 import { SiLinux } from 'react-icons/si';
@@ -77,20 +78,20 @@ const ProjectsSection = () => {
 
         {/* Projects Grid */}
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          className="flex flex-wrap justify-center gap-8"
           variants={containerVariants}
         >
           {projects.map((project) => (
             <motion.div
               key={project.id}
-              className="glow-box overflow-hidden group hover:scale-105 transition-transform"
+              className="glow-box w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333333%-1.333333rem)] overflow-hidden group hover:scale-105 transition-transform"
               variants={itemVariants}
             >
               {/* Image */}
               {project.coverImage && (
                 <div className="relative h-48 overflow-hidden">
                   <motion.img
-                    src={`http://localhost:5000${project.coverImage}`}
+                    src={getAssetUrl(project.coverImage)}
                     alt={project.title}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                   />

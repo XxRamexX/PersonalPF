@@ -131,11 +131,11 @@ export const projectService = {
   createProject: async (data) => {
     const formData = new FormData();
     Object.keys(data).forEach((key) => {
-      if (key === 'image' && data[key]) {
-        formData.append('image', data[key]);
+      if (key === 'image') {
+        if (data.image) formData.append('image', data.image);
       } else if (key === 'technologies') {
         formData.append(key, JSON.stringify(data[key]));
-      } else {
+      } else if (data[key] !== undefined && data[key] !== null) {
         formData.append(key, data[key]);
       }
     });
@@ -146,11 +146,11 @@ export const projectService = {
   updateProject: async (id, data) => {
     const formData = new FormData();
     Object.keys(data).forEach((key) => {
-      if (key === 'image' && data[key]) {
-        formData.append('image', data[key]);
+      if (key === 'image') {
+        if (data.image) formData.append('image', data.image);
       } else if (key === 'technologies') {
         formData.append(key, JSON.stringify(data[key]));
-      } else {
+      } else if (data[key] !== undefined && data[key] !== null) {
         formData.append(key, data[key]);
       }
     });

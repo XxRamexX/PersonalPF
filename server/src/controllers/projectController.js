@@ -1,5 +1,6 @@
 import Project from '../models/Project.js';
 import ProjectComment from '../models/ProjectComment.js';
+import sequelize from '../config/database.js';
 import fs from 'fs';
 import path from 'path';
 import publicContentNotifier from '../utils/publicContentNotifier.js';
@@ -141,13 +142,13 @@ export const updateProject = async (req, res) => {
       project.coverImage = `/uploads/${req.file.filename}`;
     }
 
-    project.title = title || project.title;
-    project.description = description || project.description;
-    project.shortDescription = shortDescription || project.shortDescription;
-    if (technologies) project.technologies = JSON.parse(technologies);
-    project.githubUrl = githubUrl || project.githubUrl;
-    project.liveUrl = liveUrl || project.liveUrl;
-    project.videoUrl = videoUrl || project.videoUrl;
+    if (title !== undefined) project.title = title;
+    if (description !== undefined) project.description = description;
+    if (shortDescription !== undefined) project.shortDescription = shortDescription;
+    if (technologies !== undefined) project.technologies = JSON.parse(technologies);
+    if (githubUrl !== undefined) project.githubUrl = githubUrl;
+    if (liveUrl !== undefined) project.liveUrl = liveUrl;
+    if (videoUrl !== undefined) project.videoUrl = videoUrl;
     if (isPentest !== undefined) project.isPentest = isPentest === 'true';
     if (order !== undefined) project.order = order;
 
@@ -192,7 +193,13 @@ export const deleteProject = async (req, res) => {
       }
     }
 
-    await project.destroy();
+    await sequelize.transaction(async (transaction) => {
+      await ProjectComment.destroy({
+        where: { projectId: project.id },
+        transaction,
+      });
+      await project.destroy({ transaction });
+    });
 
     publicContentNotifier.broadcast({ type: 'projects' });
     res.json({ message: 'Project deleted' });

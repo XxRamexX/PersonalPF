@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "personalpf-portfolio",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "theyammatos.com/*",
+      "zone_name": "theyammatos.com"
+    },
+    {
+      "pattern": "www.theyammatos.com/*",
+      "zone_name": "theyammatos.com"
+    }
+  ],
+  "assets": {
+    "directory": "../client/dist",
+    "binding": "STATIC",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "personalpf",
+      "migrations_dir": "cloudflare/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "theyammatos-assets"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "REALTIME",
+        "class_name": "LiveUpdates"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["LiveUpdates"]
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://theyammatos.com,https://www.theyammatos.com,http://localhost:3000,http://localhost:5173",
+    "MAX_FILE_SIZE": "52428800"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

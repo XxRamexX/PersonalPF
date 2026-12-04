@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { testimonialService } from '../services/apiService';
+import { getAssetUrl } from '../services/apiClient';
 import { FiRefreshCw, FiStar, FiX } from 'react-icons/fi';
 
 const getAuthorImageUrl = (imagePath) => {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-  const apiOrigin = new URL(apiUrl, window.location.origin).origin;
-  return new URL(imagePath, apiOrigin).toString();
+  return getAssetUrl(imagePath);
 };
 
 const TestimonialsSection = () => {

@@ -341,6 +341,73 @@ npm run build
 
 Sube la carpeta \`dist\` a tu servidor.
 
+### Cloudflare Workers y dominio theyammatos.com
+
+La configuración de Cloudflare despliega el frontend Vite y la API en un solo Worker. D1 guarda el contenido, R2 conserva imágenes y documentos, y un Durable Object distribuye los eventos SSE para que los cambios del administrador aparezcan en la página pública sin recargarla.
+
+#### Preparar Cloudflare una sola vez
+
+1. Confirma que el dominio \`theyammatos.com\` esté activo en Cloudflare y que sus nameservers apunten a Cloudflare.
+2. Desde \`server\`, instala las dependencias e inicia sesión:
+
+\`\`\`bash
+cd server
+npm install
+npx wrangler login
+\`\`\`
+
+3. Crea D1 y R2. El comando de D1 guarda el ID en \`server/wrangler.jsonc\`; incluye ese cambio al subir el repositorio:
+
+\`\`\`bash
+npm run cf:db:create
+npm run cf:r2:create
+npm run cf:db:migrate:remote
+\`\`\`
+
+4. Haz un primer despliegue para crear el Worker y sus rutas de dominio:
+
+\`\`\`bash
+npm run cf:deploy
+\`\`\`
+
+5. Guarda secretos directamente en Cloudflare. Usa una contraseña de administrador única de al menos 12 caracteres y un secreto JWT aleatorio de al menos 32 caracteres:
+
+\`\`\`bash
+npx wrangler secret put JWT_SECRET --config wrangler.jsonc
+npx wrangler secret put ADMIN_USERNAME --config wrangler.jsonc
+npx wrangler secret put ADMIN_PASSWORD --config wrangler.jsonc
+npx wrangler secret put ADMIN_SETUP_TOKEN --config wrangler.jsonc
+\`\`\`
+
+6. Crea el administrador inicial una sola vez. La ruta de inicialización requiere el token de configuración y devuelve error después de que ya existe un administrador:
+
+\`\`\`bash
+curl.exe -X POST -H "x-admin-setup-token: TU_TOKEN_DE_CONFIGURACION" https://theyammatos.com/api/auth/initialize
+\`\`\`
+
+7. Migra el contenido de MySQL y los archivos existentes desde \`server/.env\`:
+
+\`\`\`bash
+npm run cf:data:migrate
+\`\`\`
+
+Ejecuta esta migración una sola vez sobre una D1 vacía y después de crear el administrador. No migra la cuenta antigua: el administrador nuevo se crea con los secretos de Cloudflare.
+
+#### Despliegues posteriores desde GitHub
+
+El workflow \`.github/workflows/deploy-cloudflare.yml\` compila y publica en cada push a \`main\`. Antes de subir cambios, agrega los secretos \`CLOUDFLARE_API_TOKEN\` y \`CLOUDFLARE_ACCOUNT_ID\` en la configuración del repositorio. El token necesita permisos para desplegar Workers y rutas, ejecutar migraciones D1 y consultar el bucket R2.
+
+#### Desarrollo local con Cloudflare
+
+Copia \`server/.dev.vars.example\` a \`server/.dev.vars\`, reemplaza sus valores por credenciales de prueba y ejecuta:
+
+\`\`\`bash
+cd server
+npm run cf:dev
+\`\`\`
+
+El sitio de prueba queda disponible en \`http://localhost:8787\`. Nunca subas \`.env\`, \`.dev.vars\`, contraseñas ni tokens al repositorio.
+
 ## 📚 Documentación API
 
 ### Endpoints Principales

@@ -1,6 +1,19 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export const API_URL = import.meta.env.VITE_API_URL || (
+  import.meta.env.DEV ? 'http://localhost:5000/api' : '/api'
+);
+
+const API_ORIGIN = /^https?:\/\//i.test(API_URL) ? new URL(API_URL).origin : '';
+
+export const getAssetUrl = (path) => {
+  if (!path) return '';
+  if (/^https?:\/\//i.test(path)) return path;
+  const assetPath = path.startsWith('/uploads/')
+    ? path
+    : `/uploads/${String(path).replace(/^\/+/, '')}`;
+  return `${API_ORIGIN}${assetPath}`;
+};
 
 const apiClient = axios.create({
   baseURL: API_URL,
