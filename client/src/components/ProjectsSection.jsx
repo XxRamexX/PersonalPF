@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { projectService } from '../services/apiService';
 import { getAssetUrl } from '../services/apiClient';
@@ -9,6 +9,8 @@ import { SiLinux } from 'react-icons/si';
 const ProjectsSection = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const latestRequest = useRef(0);
 
   useEffect(() => {
     fetchProjects();
@@ -28,13 +30,21 @@ const ProjectsSection = () => {
   }, []);
 
   const fetchProjects = async () => {
+    const requestId = ++latestRequest.current;
     try {
       const data = await projectService.getAllProjects();
+      if (!Array.isArray(data)) {
+        throw new Error('La respuesta de proyectos no tiene un formato válido.');
+      }
+      if (requestId !== latestRequest.current) return;
       setProjects(data);
+      setLoadError('');
     } catch (error) {
+      if (requestId !== latestRequest.current) return;
       console.error('Error fetching projects:', error);
+      setLoadError('No se pudieron cargar los proyectos. Comprueba tu conexión e inténtalo de nuevo.');
     } finally {
-      setLoading(false);
+      if (requestId === latestRequest.current) setLoading(false);
     }
   };
 
@@ -210,10 +220,29 @@ const ProjectsSection = () => {
           ))}
         </motion.div>
 
-        {!loading && projects.length === 0 && (
-          <motion.p className="text-center text-gray-400 text-lg" variants={itemVariants}>
+        {loading && projects.length === 0 && (
+          <p className="text-center text-gray-400 text-lg" role="status">
+            Cargando proyectos...
+          </p>
+        )}
+
+        {!loading && loadError && (
+          <div className="text-center" role="alert">
+            <p className="text-red-300 text-lg mb-3">{loadError}</p>
+            <button
+              type="button"
+              onClick={fetchProjects}
+              className="text-cyan-400 hover:text-pink-500 underline"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {!loading && !loadError && projects.length === 0 && (
+          <p className="text-center text-gray-400 text-lg">
             Ningún proyecto agregado aún.
-          </motion.p>
+          </p>
         )}
       </div>
     </motion.section>

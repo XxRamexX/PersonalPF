@@ -232,11 +232,11 @@ const Home = () => {
               <div className="w-20 h-1 bg-gradient-to-r from-cyan-500 to-pink-600 mx-auto mt-4" />
             </motion.div>
 
-            <motion.div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <motion.div className="flex flex-wrap justify-center gap-8">
               {certificates.map((cert) => (
                 <motion.div
                   key={cert.id}
-                  className="glow-box p-6 hover:scale-105 transition-transform"
+                  className="glow-box w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333333%-1.333333rem)] p-6 hover:scale-105 transition-transform"
                   whileHover={{ y: -5 }}
                 >
                   <div className="flex items-start gap-4">
