@@ -75,11 +75,11 @@ const TestimonialsSection = () => {
           <div className="w-20 h-1 bg-gradient-to-r from-cyan-500 to-pink-600 mx-auto mt-4" />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="flex flex-wrap justify-center gap-8">
           {testimonials.map((testimonial) => (
             <article
               key={testimonial.id}
-              className="glow-box p-8 flex flex-col h-full hover:scale-105 transition-transform"
+              className="glow-box w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333333%-1.333333rem)] p-8 flex flex-col h-full hover:scale-105 transition-transform"
             >
               {testimonial.rating && (
                 <div className="flex gap-2 mb-4">
