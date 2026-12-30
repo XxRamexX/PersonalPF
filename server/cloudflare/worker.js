@@ -286,7 +286,16 @@ async function deleteUpload(env, path) {
 
 function normalizedAssetPath(path) {
   if (!path) return path;
-  if (/^https?:\/\//i.test(path) || path.startsWith('/uploads/')) return path;
+  if (path.startsWith('/uploads/')) return path;
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const url = new URL(path);
+      if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return path;
+      path = url.pathname;
+    } catch {
+      return path;
+    }
+  }
   return `/uploads/${uploadKey(path) || path}`;
 }
 

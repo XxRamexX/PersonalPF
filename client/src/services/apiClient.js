@@ -1,8 +1,15 @@
 import axios from 'axios';
 
-export const API_URL = import.meta.env.VITE_API_URL || (
-  import.meta.env.DEV ? 'http://localhost:5000/api' : '/api'
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+const isLoopbackApiUrl = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(
+  configuredApiUrl || ''
 );
+
+export const API_URL = import.meta.env.PROD && isLoopbackApiUrl
+  ? '/api'
+  : configuredApiUrl || (
+    import.meta.env.DEV ? 'http://localhost:5000/api' : '/api'
+  );
 
 const API_ORIGIN = /^https?:\/\//i.test(API_URL) ? new URL(API_URL).origin : '';
 

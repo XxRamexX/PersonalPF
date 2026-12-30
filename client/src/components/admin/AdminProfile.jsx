@@ -4,6 +4,11 @@ import { profileService } from '../../services/apiService';
 import { getAssetUrl } from '../../services/apiClient';
 import { FiUpload, FiSave, FiDownload } from 'react-icons/fi';
 
+const getUploadErrorMessage = (error, fallback) => (
+  error.response?.data?.message ||
+  (error.request ? 'No se pudo conectar con el servidor. Verifica la conexión e inténtalo de nuevo.' : fallback)
+);
+
 const AdminProfile = () => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -115,7 +120,7 @@ const AdminProfile = () => {
       setSuccess('Foto de perfil actualizada');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
-      setError('Error al subir la foto');
+      setError(getUploadErrorMessage(err, 'Error al subir la foto'));
     } finally {
       setSaving(false);
     }
@@ -136,7 +141,7 @@ const AdminProfile = () => {
       setSuccess('CV actualizado');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
-      setError('Error al subir el CV');
+      setError(getUploadErrorMessage(err, 'Error al subir el CV'));
     } finally {
       setSaving(false);
     }
